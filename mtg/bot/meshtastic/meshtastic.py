@@ -382,6 +382,12 @@ class MeshtasticBot:  # pylint:disable=too-many-instance-attributes
         :return:
         """
         self.logger.debug("Received: %s", packet)
+        if packet.get('channel', 0) != 1:
+            return
+### --- Filtro CANAL 1 ---------------
+        if packet.get('channel', 0) != 1:
+            return
+        # ----------------------
         to_id = packet.get('toId')
         decoded = packet.get('decoded')
         from_id = str(packet.get('fromId', ''))
@@ -493,5 +499,9 @@ class MeshtasticBot:  # pylint:disable=too-many-instance-attributes
                 self.aprs.send_text(addressee, f'{long_name}: {new_msg}')
 
         self.logger.info("Queued %s: %s", long_name, msg)
+        rx_snr = packet.get('rxSnr', 'N/A')
+        rx_rssi = packet.get('rxRssi', packet.get('rssi', 'N/A'))
+        h_limit = packet.get('hopLimit', 'N/A')
+        telemetria = f"[📡 SNR: {rx_snr} | ⚡ RSSI: {rx_rssi} dBm | 🦘 Hops: {h_limit}]"
         self.telegram_connection.send_message_sync(chat_id=self.config.enforce_type(int, self.config.Telegram.Room),
-                                              text=f"{long_name}: {msg}")
+                                              text=f"{long_name}: {msg}\n{telemetria}")
